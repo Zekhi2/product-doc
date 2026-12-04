@@ -1,0 +1,61 @@
+/* ==========================================================
+   HTML 自定义样式 —— 与 latex_templates/ 对称，独立管理
+
+   字体：Inter（西文） + Noto Sans SC 思源黑体（中文）
+   字体文件本地自托管，离线可读、不依赖 Google Fonts。
+   数学公式由 MathJax 4 渲染，字体配置在 conf_common.py 的
+   mathjax4_config（用 mathjax-stix2，Times 系，对齐 PDF 的 newtxmath）。
+
+   路径说明：conf_common.py 中
+     html_static_path = ['../_static', '../html_templates']
+     html_css_files   = ['custom.css']
+   Sphinx 会把本目录整体复制到 _build/<语言>/html/_static/，
+   所以下面 url() 里的 fonts/ 是相对本文件的。
+
+   注意：字体栈本身写在 conf_common.py 的 html_theme_options 里，
+   因为 Furo 的 CSS 变量注入在 css_files 之后，写在这里会被覆盖。
+   ========================================================== */
+
+/* ---------- Inter：400 / 600 / 700 ---------- */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/inter-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('fonts/inter-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/inter-latin-700-normal.woff2') format('woff2');
+}
+
+/* ---------- Noto Sans SC：400 / 700 ---------- */
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/noto-sans-sc-chinese-simplified-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/noto-sans-sc-chinese-simplified-700-normal.woff2') format('woff2');
+}
+
+/* ---------- 代码块圆角，更有现代质感 ---------- */
+div.highlight pre {
+  border-radius: 6px;
+}

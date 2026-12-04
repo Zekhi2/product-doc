@@ -1,6 +1,6 @@
 # 多语言技术手册模板
 
-基于 Sphinx + XeLaTeX 的手册工程：一份 rst 源码同时产出**网页**与**工业级排版 PDF**，支持中文（zh_CN）和英文（en），PDF 版式对齐乐鑫 esp-docs。
+基于 Sphinx + XeLaTeX 的手册工程：一份 rst 源码同时产出**网页**与**工业级排版 PDF**，支持中文（zh_CN）和英文（en）。PDF 采用双侧色条封面、Sonny 章标题、砖红节标题与三段式页脚。
 
 ---
 
@@ -92,8 +92,7 @@ rm -f docs/zh_CN/chapter1_typography.rst \
       docs/zh_CN/chapter3_code_api.rst \
       docs/zh_CN/glossary.rst \
       docs/en/overview.rst \
-      docs/_static/arch_diagram.svg \
-      docs/_static/custom.css
+      docs/_static/arch_diagram.svg
 ```
 
 ```powershell
@@ -103,17 +102,25 @@ Remove-Item docs/zh_CN/chapter1_typography.rst, `
              docs/zh_CN/chapter3_code_api.rst, `
              docs/zh_CN/glossary.rst, `
              docs/en/overview.rst, `
-             docs/_static/arch_diagram.svg, `
-             docs/_static/custom.css -ErrorAction SilentlyContinue
+             docs/_static/arch_diagram.svg -ErrorAction SilentlyContinue
 ```
 
 **删除后必须同步修改** `docs/zh_CN/index.rst` 与 `docs/en/index.rst` 的 `toctree`，把示例章节名换成你自己的 `.rst` 文件名，否则构建会报 `toctree contains reference to nonexisting document`。
 
 然后按需改：
 
-- `docs/conf_common.py` 第 10–17 行：作者、版权、版本、封面型号、组织名、网址（这 5 行控制封面与页脚）。
+- `docs/conf_common.py` 第 10–19 行：作者、版权、版本、封面型号、组织名、网址（这 5 行控制封面与页脚）；同文件第 3 节控制网页主题与字体栈。
 - `docs/latex_templates/preamble.tex`：色板、字体、页眉页脚（一般无需改）。
 - `docs/latex_templates/titlepage.tex`：封面版式。
+- `docs/html_templates/custom.css`：网页样式与 `@font-face`；字体文件放在同目录的 `fonts/` 下，本地自托管、离线可读。
+
+**网页字体（正文）**：Inter（西文）+ Noto Sans SC（中文，思源黑体），本地自托管、离线可读，共约 2.3 MB。授权均为 SIL OFL 1.1。
+
+**数学公式字体**：PDF 端用 `\usepackage[varg]{newtxmath}` 把公式从 Computer Modern 换成 Times 系；网页端由 `docs/conf_common.py` 里的 `mathjax4_config` 指定 `mathjax-stix2`（STIX 2，同为 Times 系）来对齐，并把 MathJax 加载脚本换成 `tex-chtml-nofont.js` 避免先下载默认字体。两版公式字形基本一致，但并非同一套字体文件——newtxmath 没有网页版，这是最接近的替代。
+
+换正文字体时：把新 woff2 放进 `fonts/`，改 `custom.css` 的 `@font-face`，再改 `conf_common.py` 里的 `_html_font_stack`。Furo 的 CSS 变量注入在 `css_files` 之后，字体栈必须写在主题选项里，写进 CSS 会被覆盖。
+
+想让公式回到 MathJax 默认的 Computer Modern：删掉 `mathjax4_config` 和 `mathjax_path` 这两行配置即可。
 
 ---
 
@@ -162,6 +169,8 @@ py -3 build.py clean --all
 
 产物位置：`docs/_build/<语言>/pdf/*.pdf` 与 `docs/_build/<语言>/html/index.html`。
 
+PDF 编译的中间产物（`.aux/.log/.toc/.idx/.ind/.out/.xdv/.fls/.fdb_latexmk` 等）统一放在 `docs/_build/<语言>/pdf/_aux/`，`pdf/` 根目录只保留 `.tex`、Sphinx 支撑样式与最终 PDF。
+
 > Windows 特有坑：PDF 被阅读器打开时文件被占用，`clean` 会失败——先关闭 PDF 再重试。
 
 ---
@@ -186,7 +195,16 @@ CI 运行在 Ubuntu 上，无 Inkscape，会自动走 CairoSVG 后端；LaTeX �
     ├── latex_templates/
     │   ├── preamble.tex           # 导言区：字体/颜色/页眉页脚/标题样式
     │   └── titlepage.tex          # 封面版式
-    ├── _static/                   # 图片与网页样式
+    ├── html_templates/
+    │   ├── custom.css             # 网页自定义样式 + @font-face
+    │   └── fonts/                 # 本地自托管字体（Inter / Noto Sans SC）
+    ├── _static/                   # 图片等静态资源
     ├── zh_CN/                     # 中文文档 + conf.py
     └── en/                        # 英文文档 + conf.py
 ```
+
+---
+
+## 六、参考
+
+- [espressif/esp-docs](https://github.com/espressif/esp-docs)

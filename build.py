@@ -74,15 +74,39 @@ def build_one(fmt, lang, strict=False):
         print(f'\n✅ [{lang}] HTML 构建成功！用浏览器打开:\n   {build_dir / "index.html"}')
     else:
         tex_name = TEX_MAP[lang]
+        pdf_name = tex_name.replace('.tex', '.pdf')
+
+        # 编译中间产物（.aux/.log/.toc/.idx/.ind/.out/.xdv/.fls/.fdb_latexmk 等）
+        # 统一收进 _aux/，pdf 目录根部只保留 .tex、支撑样式与最终 PDF。
+        aux_dir_name = '_aux'
+        aux_dir = build_dir / aux_dir_name
+        aux_dir.mkdir(parents=True, exist_ok=True)
+
+        # latexmk 在 -outdir 下会先 cd 进该目录再跑 makeindex，而 latexmkrc 里
+        # 的 `-s python.ist` 是相对路径，所以必须把 ist 文件也放一份进去。
+        for ist in ('python.ist', 'gglo.ist'):
+            src = build_dir / ist
+            if src.exists():
+                shutil.copyfile(src, aux_dir / ist)
+
         # Sphinx 生成的 latexmkrc 会把 $ENV{'LATEXOPTS'} 直接拼进命令行，
         # 该变量未定义时 latexmk 会刷 4 行 "Use of uninitialized value"。
         # 注意：空值的环境变量在部分 Windows 环境下会被丢弃，故用单个空格兜底。
         env = dict(os.environ)
         env['LATEXOPTS'] = os.environ.get('LATEXOPTS') or ' '
-        run(['latexmk', '-xelatex', '-interaction=nonstopmode', '-halt-on-error', tex_name],
-            cwd=build_dir, env=env)
-        pdf_name = tex_name.replace('.tex', '.pdf')
-        print(f'\n✅ [{lang}] PDF 构建成功！文件位置:\n   {build_dir / pdf_name}')
+        run([
+            'latexmk', '-xelatex', '-interaction=nonstopmode', '-halt-on-error',
+            f'-outdir={aux_dir_name}', tex_name,
+        ], cwd=build_dir, env=env)
+
+        # latexmk 的 -outdir 会把 PDF 也写进 _aux/，复制回根目录作为交付件。
+        pdf_src = aux_dir / pdf_name
+        pdf_dst = build_dir / pdf_name
+        if not pdf_src.exists():
+            sys.exit(f'✗ 未找到编译产物: {pdf_src}')
+        shutil.copyfile(pdf_src, pdf_dst)
+        print(f'\n✅ [{lang}] PDF 构建成功！文件位置:\n   {pdf_dst}')
+        print(f'   中间产物目录: {aux_dir}')
 
 
 def main():

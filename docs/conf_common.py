@@ -99,23 +99,54 @@ exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
 # ==========================================================
 # 3. 网页端配置：Furo 现代极简高颜值主题（与 PDF 完全解耦）
 # ==========================================================
+# HTML 样式独立放在 html_templates/（与 latex_templates/ 对称）：
+#   custom.css       —— 自定义样式与 @font-face 声明
+#   fonts/           —— 本地自托管字体，离线可读
+# 两个静态目录会被 Sphinx 一并复制到 _build/<语言>/html/_static/。
 html_theme = 'furo'
-html_static_path = ['../_static']
+html_static_path = ['../_static', '../html_templates']
 html_css_files = ['custom.css']
 
 # 准备好自己的 Logo 放进 docs/_static/ 后取消注释
 # html_logo = '../_static/logo.svg'
 
+# 字体栈：Inter 负责西文/数字，Noto Sans SC 负责中文；
+# 后面几项是现代系统字体兜底（含 emoji），缺字时不会退回宋体。
+# 写在 Furo 的 css_variables 里而非 custom.css：Furo 把变量注入放在
+# css_files 之后，写进 CSS 文件会被主题的 body 级变量覆盖。
+_html_font_stack = (
+    '"Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", '
+    '"PingFang SC", "Microsoft YaHei", sans-serif, '
+    '"Apple Color Emoji", "Segoe UI Emoji"'
+)
+
 html_theme_options = {
     'light_css_variables': {
         'color-brand-primary': '#A02010',
         'color-brand-content': '#1020A0',
+        'font-stack': _html_font_stack,
+        'font-stack--headings': _html_font_stack,
     },
     'dark_css_variables': {
         'color-brand-primary': '#F87171',
         'color-brand-content': '#60A5FA',
+        'font-stack': _html_font_stack,
+        'font-stack--headings': _html_font_stack,
     },
 }
+
+# ----------------------------------------------------------
+# 数学公式：让网页端也用 PDF 那套 Times 系字形
+# PDF 靠 \usepackage[varg]{newtxmath} 把 Computer Modern 换成 Times 系；
+# 网页端 Sphinx 默认用 MathJax 4，默认字体是 mathjax-newcm（New Computer
+# Modern），所以需要显式切到 mathjax-stix2（STIX 2，Times 系），
+# 这样 \Omega、\int、\text{} 的字形与 PDF 的 newtxmath 基本一致。
+# 配套把加载脚本换成 tex-chtml-nofont.js，避免先下载默认字体再换。
+# ----------------------------------------------------------
+mathjax4_config = {
+    'output': {'font': 'mathjax-stix2'},
+}
+mathjax_path = 'https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml-nofont.js'
 
 # ==========================================================
 # 4. PDF 端配置：加载独立 titlepage.tex 与 preamble.tex
@@ -175,9 +206,9 @@ def set_latex_labels(lang):
     必须排在 Sphinx 生成的 `\\addto\\captionsenglish{...}` 之后：
     同一个 babel 钩子后注册的生效，顺序反了会被英文标题覆盖。
 
-    写法与乐鑫 esp-docs 一致：`\\renewcommand*` + 前置 `\\hspace{0pt}`。
+    写法采用 `\\renewcommand*` + 前置 `\\hspace{0pt}`。
     那个 0pt 空白不是装饰——它给目录标题补一个首行盒子，
-    使 fncychap 的标题间距计算与乐鑫 PDF 完全对齐。
+    使 fncychap 的标题间距计算正确对齐。
     """
     contents, figures, tables = LATEX_LABELS.get(lang, LATEX_LABELS['en'])
     latex_elements['preamble'] += (

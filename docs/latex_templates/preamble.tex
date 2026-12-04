@@ -44,7 +44,8 @@
   AutoFakeSlant = 0.2
 ]
 \setCJKmonofont{FandolFang-Regular.otf}[
-  AutoFakeBold = 2.0
+  AutoFakeBold = 2.0,
+  AutoFakeSlant = 0.2
 ]
 
 % ---------------------------------------------------------------------------
@@ -187,7 +188,7 @@
 % ==========================================================
 % 5. 各级标题字号、颜色与精确段间距（完全对齐原版参数）
 % ==========================================================
-% 章标题着色：与乐鑫一致用 sectsty。它只往既有格式里注入字体命令，
+% 章标题着色：用 sectsty。它只往既有格式里注入字体命令，
 % 不会像 titlesec 的 \titleformat{\chapter} 那样把 fncychap Sonny 的装饰整个替换掉。
 \usepackage{sectsty}
 \allsectionsfont{\color{headingColor}}
