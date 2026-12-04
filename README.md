@@ -34,8 +34,11 @@ PDF 由 XeLaTeX 编译，必须安装以下组件：
 sudo apt-get update
 sudo apt-get install -y --no-install-recommends \
   texlive-xetex texlive-latex-extra texlive-lang-chinese \
-  texlive-fonts-recommended texlive-fonts-extra latexmk
-fc-list | grep -i fandol   # 确认字体已安装
+  texlive-fonts-recommended texlive-fonts-extra latexmk \
+  fonts-freefont-otf
+# FreeSerif：Sphinx 生成的 .tex 里 \setromanfont{FreeSerif} 需要它
+# Fandol：preamble.tex 的 \setCJKmainfont 需要它（随 texlive-lang-chinese）
+fc-list | grep -iE 'fandol|freeserif' | head -5
 ```
 
 **macOS：**

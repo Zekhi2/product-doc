@@ -57,9 +57,11 @@ jobs:
             texlive-lang-chinese \
             texlive-fonts-recommended \
             texlive-fonts-extra \
-            latexmk
-          # 确认 Fandol 中文字体（preamble.tex 中 \setCJKmainfont 使用）
-          fc-list | grep -i fandol | head -5
+            latexmk \
+            fonts-freefont-otf
+          # Sphinx 生成的 .tex 里 \setromanfont{FreeSerif} 需要 fonts-freefont-otf
+          # preamble.tex 的 \setCJKmainfont 需要 Fandol（随 texlive-lang-chinese）
+          fc-list | grep -iE 'fandol|freeserif' | head -5
 
       - name: Verify toolchain
         run: |
