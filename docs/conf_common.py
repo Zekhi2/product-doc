@@ -13,7 +13,7 @@ latex_template_dir = os.path.join(docs_root, 'latex_templates')
 # ==========================================================
 author = '你的名字或团队'
 copyright = '2026, 你的名字或团队'
-release = 'v1.0.0'
+release = 'v1.0.1'
 doc_target = 'SERIES-X1'              # 显示在封面左上角 36pt 大字（如产品系列/芯片型号）
 doc_org_name = 'My Tech Studio'       # 显示在正文页脚左下角
 doc_website = 'www.example.com'       # 显示在封面底部居中（不想显示留空 '' 即可）
