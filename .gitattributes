@@ -1,0 +1,12 @@
+# 统一换行符为 LF：Windows 本地与 Linux CI 生成的 .tex / .rst 必须字节一致，
+# 否则 LaTeX 交叉引用与 CairoSVG 转换结果可能出现平台差异。
+* text=auto eol=lf
+
+# 二进制文件保持原样
+*.pdf binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.svg text
+*.ttf binary
+*.otf binary

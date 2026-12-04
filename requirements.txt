@@ -1,0 +1,16 @@
+# Sphinx 构建核心
+# 本机验证版本：Sphinx 9.2.0（Python 3.14）
+# 上限锁 <10 是因为 sphinxcontrib-svg2pdfconverter 尚未适配 Sphinx 10 的 API
+Sphinx>=7.2,<10
+
+# 网页主题与代码块复制按钮
+furo>=2024.8,<2027
+sphinx-copybutton>=0.5,<1.0
+
+# SVG → PDF 矢量转换后端（同时提供 inkscapeconverter 与 cairosvgconverter）
+# 本机验证版本：2.1.0；两个后端共享这一个包，无需按平台分别安装
+sphinxcontrib-svg2pdfconverter>=2.0,<3
+
+# CairoSVG 后端依赖：无 Inkscape 的机器（含 GitHub Actions）走这个后端
+# 本机验证版本：2.5.1
+CairoSVG>=2.5,<3

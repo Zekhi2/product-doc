@@ -1,0 +1,10 @@
+/* 让中文网页正文的字体搭配更现代清晰 */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+
+/* 代码块圆角与轻微阴影，更有现代质感 */
+div.highlight pre {
+  border-radius: 6px;
+}

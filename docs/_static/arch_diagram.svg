@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#183668"/>
+    </marker>
+  </defs>
+  <rect x="8" y="8" width="704" height="284" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="360" y="36" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="bold" fill="#183668">System Hardware Architecture Overview</text>
+
+  <!-- CPU Core -->
+  <rect x="45" y="65" width="165" height="72" rx="6" fill="#EBF1F8" stroke="#183668" stroke-width="1.8"/>
+  <text x="127" y="96" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#183668">32-bit MCU Core</text>
+  <text x="127" y="118" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#475569">240 MHz / FPU / DSP</text>
+
+  <!-- DMA Engine -->
+  <rect x="275" y="65" width="170" height="72" rx="6" fill="#EBF1F8" stroke="#0066CC" stroke-width="1.8"/>
+  <text x="360" y="96" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0066CC">DMA Controller</text>
+  <text x="360" y="118" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#475569">8-Ch Scatter-Gather</text>
+
+  <!-- Memory -->
+  <rect x="510" y="65" width="165" height="72" rx="6" fill="#ECFDF5" stroke="#228B5E" stroke-width="1.8"/>
+  <text x="592" y="96" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#228B5E">SRAM &amp; Flash</text>
+  <text x="592" y="118" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#475569">512 KB / 4 MB QSPI</text>
+
+  <!-- Bus -->
+  <rect x="45" y="170" width="630" height="28" rx="4" fill="#183668"/>
+  <text x="360" y="189" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#FFFFFF">High-Speed AHB / APB Interconnect Matrix</text>
+
+  <!-- Peripherals -->
+  <rect x="45" y="226" width="140" height="44" rx="5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4"/>
+  <text x="115" y="253" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1E293B">UART x3</text>
+
+  <rect x="208" y="226" width="140" height="44" rx="5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4"/>
+  <text x="278" y="253" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1E293B">SPI / QSPI x2</text>
+
+  <rect x="372" y="226" width="140" height="44" rx="5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4"/>
+  <text x="442" y="253" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1E293B">I2C / I2S x2</text>
+
+  <rect x="535" y="226" width="140" height="44" rx="5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4"/>
+  <text x="605" y="253" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1E293B">ADC / PWM</text>
+
+  <!-- Arrows -->
+  <line x1="127" y1="137" x2="127" y2="168" stroke="#183668" stroke-width="1.8" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line x1="360" y1="137" x2="360" y2="168" stroke="#183668" stroke-width="1.8" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line x1="592" y1="137" x2="592" y2="168" stroke="#183668" stroke-width="1.8" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line x1="115" y1="198" x2="115" y2="224" stroke="#183668" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="278" y1="198" x2="278" y2="224" stroke="#183668" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="442" y1="198" x2="442" y2="224" stroke="#183668" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="605" y1="198" x2="605" y2="224" stroke="#183668" stroke-width="1.5" marker-end="url(#arrow)"/>
+</svg>

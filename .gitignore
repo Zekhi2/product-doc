@@ -1,0 +1,21 @@
+# Python 缓存
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 构建产物：PDF / HTML 由 CI 生成并上传到 Release，不入库
+docs/_build/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 编辑器临时文件
+.idea/
+.vscode/
+*.swp
+*.tmp
+
+# WorkBuddy 本地记忆与备份
+.workbuddy/

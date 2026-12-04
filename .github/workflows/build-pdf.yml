@@ -1,0 +1,119 @@
+name: Build & Publish PDF Manuals
+
+# 打 v* tag 时自动构建两语言 PDF，创建 Release 并附上成品。
+# 也支持在 Actions 页面手动运行（用于补发/更新已有 tag 的 Release）。
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '要发布的 tag（如 v1.0.0）'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve tag
+        id: tag
+        shell: bash
+        run: |
+          if [ -n "${{ github.event.inputs.tag }}" ]; then
+            echo "value=${{ github.event.inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout the tag
+        shell: bash
+        run: git checkout "${{ steps.tag.outputs.value }}"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install LaTeX toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-xetex \
+            texlive-latex-extra \
+            texlive-lang-chinese \
+            texlive-fonts-recommended \
+            texlive-fonts-extra \
+            latexmk
+          # 确认 Fandol 中文字体（preamble.tex 中 \setCJKmainfont 使用）
+          fc-list | grep -i fandol | head -5
+
+      - name: Verify toolchain
+        run: |
+          xelatex --version | head -1
+          latexmk -v | head -1
+          python -c "import sphinx, cairosvg; print('Sphinx', sphinx.__version__)"
+
+      - name: Build all languages (strict)
+        # CI 无 Inkscape：conf_common.py 自动回退到 CairoSVG 后端
+        run: python build.py pdf --all --strict
+
+      - name: Upload PDFs as workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: manuals-pdf
+          path: docs/_build/*/pdf/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.value }}
+        shell: bash
+        run: |
+          PDF_ZH="docs/_build/zh_CN/pdf/my_manual_zh.pdf"
+          PDF_EN="docs/_build/en/pdf/my_manual_en.pdf"
+          test -f "$PDF_ZH" && test -f "$PDF_EN" || { echo "PDF missing"; exit 1; }
+          # Release 附件统一重命名为带版本号的文件名
+          cp "$PDF_ZH" "manual-zh_CN-${TAG}.pdf"
+          cp "$PDF_EN" "manual-en-${TAG}.pdf"
+
+          NOTES_FILE="$(mktemp)"
+          cat > "$NOTES_FILE" <<EOF
+          ## 技术手册 PDF（${TAG}）
+
+          本 Release 提供中文与英文两版 PDF，均由 CI 从 rst 源码严格构建（\`-W --keep-going\`）。
+
+          - \`manual-zh_CN-${TAG}.pdf\` — 中文版
+          - \`manual-en-${TAG}.pdf\` — 英文版
+
+          固定下载最新版本的链接（total 下载数请在 Release 页面查看）：
+
+          - 中文：\`https://github.com/Zekhi2/product-doc/releases/latest/download/manual-zh_CN-${TAG}.pdf\`
+          - 英文：\`https://github.com/Zekhi2/product-doc/releases/latest/download/manual-en-${TAG}.pdf\`
+          EOF
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "manual-zh_CN-${TAG}.pdf" "manual-en-${TAG}.pdf" --clobber
+            gh release edit "$TAG" --notes-file "$NOTES_FILE"
+          else
+            gh release create "$TAG" "manual-zh_CN-${TAG}.pdf" "manual-en-${TAG}.pdf" \
+              --title "$TAG" \
+              --notes-file "$NOTES_FILE" \
+              --verify-tag
+          fi
+          rm -f "$NOTES_FILE"

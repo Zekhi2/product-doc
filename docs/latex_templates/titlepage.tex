@@ -1,0 +1,43 @@
+% 现代极简双侧色条封面模板（所有尺寸、字号与留白均精确还原，无硬编码品牌）
+\newgeometry{left=0cm,right=0cm,top=2cm,bottom=2cm}
+\begin{titlepage}
+\thispagestyle{coverpage}
+\makeatletter
+
+% 顶部左侧：30pt x 2.1cm 边缘色条 + 目标型号/副主题 (36pt) + 文档主标题 (28pt)
+\noindent{\color{brandAccent}\rule{30pt}{2.1cm}}%
+\hspace{0.2cm}%
+\begin{minipage}[b]{18cm}
+  {\fontsize{36pt}{44pt}\selectfont\bfseries\docTarget\par}
+  \vspace{0.25cm}
+  {\fontsize{28pt}{34pt}\selectfont\bfseries\color{brandGray}\@title\par}
+\end{minipage}%
+\hspace{\stretch{1}}
+
+% 自适应弹性空白：视觉效果与原版完全一致，且长标题换行时绝不会挤出空白页
+\vfill
+
+% 底部右侧：2cm Logo区 + 3pt x 1.9cm 竖分割线 + 7cm 元信息区 + 30pt x 1.9cm 右边缘色条
+\begin{flushright}
+  \begin{minipage}[b]{2cm}
+    \centering
+    \sphinxlogo
+  \end{minipage}%
+  \hspace{0.2cm}%
+  \rule{3pt}{1.9cm}%
+  \hspace{0.2cm}%
+  \begin{minipage}[b]{7cm}
+    {\large\docRelease}\smallskip\newline
+    {\large\@author}\smallskip\newline
+    {\large\@date}\smallskip
+  \end{minipage}%
+  {\color{brandAccent}\rule{30pt}{1.9cm}}
+\end{flushright}
+
+\makeatother
+\end{titlepage}
+\restoregeometry
+% 关键修复：\newgeometry{left=0cm,right=0cm} 会把 fancyhdr 的 \headwidth 撑成纸张宽度
+% （实测 597.5pt = \paperwidth），而 \restoregeometry 只还原 \textwidth，不还原 \headwidth。
+% 结果页眉页脚整体右移半个页边距（约 72pt），页码不在页面中心、右端字段被挤出纸面。
+\setlength{\headwidth}{\textwidth}

@@ -1,0 +1,232 @@
+% ==========================================================
+% 1. 可控色板区（开箱即与目标视觉 100% 一致；以后想换品牌色只需改这里）
+% ==========================================================
+\definecolor{brandAccent}{RGB}{229, 32, 26}    % 封面左右装饰粗条主色
+\definecolor{brandGray}{RGB}{127, 127, 127}    % 封面副标题灰
+\definecolor{brandDark}{RGB}{64, 64, 64}       % 深灰辅助文字
+\definecolor{headingColor}{HTML}{A02010}       % 正文各级标题色
+\definecolor{linkColor}{HTML}{1020A0}          % 目录与正文超链接色
+
+% ==========================================================
+% 2. 目录深度、数学宏包与中文混排支持
+% ==========================================================
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+
+\usepackage{amsmath,amsfonts,amssymb,amsthm}
+% 数学字体与新罗马体正文匹配：FreeSerif 是 Times 风格，默认的 Computer Modern
+% 公式偏细、笔画风格不一致，换 newtxmath（Times 系数学字体）后二者协调。
+% —— 方案 A（当前启用）
+\usepackage[varg]{newtxmath}
+% ---------------------------------------------------------------------------
+% 方案 B：unicode-math + STIX Two Math（备选，当前关闭）
+%   * 授权：SIL OFL 1.1，可商用、可嵌入 PDF，无授权成本
+%   * 字体文件：MiKTeX 包 stix2-otf（便携版：mpm --require=stix2-otf，
+%     然后 initexmf --update-fndb；非 MiKTeX 从 STIX 官网下载 OFL 版本）
+%   * 切换方法：注释掉上面的 \usepackage[varg]{newtxmath}，再启用下面两行
+%   * 注意：与 newtxmath 互斥，不能同时开；unicode-math 会接管全部数学符号，
+%     切完需要整篇回归（重点看 \bm、老式 \mathrm 以及扩展包自定义的符号）
+% \usepackage{unicode-math}
+% \setmathfont{STIX Two Math}
+% ---------------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{setspace}
+\singlespacing
+
+% 即使在纯英文文档中也可正常显示中文，并防止 PDF 复制中文乱码
+\usepackage{xeCJK}
+\setCJKmainfont{FandolSong-Regular.otf}[
+  BoldFont = FandolHei-Regular.otf,
+  AutoFakeSlant = 0.2
+]
+\setCJKsansfont{FandolHei-Regular.otf}[
+  BoldFont = FandolHei-Bold.otf,
+  AutoFakeSlant = 0.2
+]
+\setCJKmonofont{FandolFang-Regular.otf}[
+  AutoFakeBold = 2.0
+]
+
+% ---------------------------------------------------------------------------
+% 等宽字体（代码）：Sphinx 默认给的是 FreeMono，观感接近 Courier，
+% 中文技术文档里辨识度一般。这里换成 JetBrains Mono（SIL OFL 1.1，可商用）。
+% 字体来源：MiKTeX 包 jetbrainsmono-otf（便携版：mpm --require=jetbrainsmono-otf，
+%          然后 initexmf --update-fndb；非 MiKTeX 从 JetBrains 官网下载 OFL 版本）
+% 想回到默认：把下面这块 setmonofont 注释掉即可（Sphinx 自己的
+% \setmonofont{FreeMono}[Scale=0.9] 写在生成的 tex 里，会自动生效）。
+% Scale 取 0.85：JetBrains Mono 的 x-height 比 FreeMono 高，等比缩一点才不显笨重。
+\setmonofont{JetBrainsMono}[
+  Extension      = .otf,
+  UprightFont    = *-Regular,
+  BoldFont       = *-Bold,
+  ItalicFont     = *-Italic,
+  BoldItalicFont = *-BoldItalic,
+  Scale          = 0.85
+]
+
+% ---------------------------------------------------------------------------
+% C/C++ 对象签名统一为代码样式
+% Sphinx 把签名里的类型、参数拆成 \DUrole{kt|n|k|p|w}{...} 再按 token 名分发，
+% 但 sphinxlatexobjects.sty 只分发已定义的那些名字，没定义的直接原样输出 ——
+% 于是 int / uint8_t / const 变成正文罗马体，只有函数名是加粗等宽。
+%
+% 逐个补 token 是治标（Sphinx 换版本、换语言还会冒出 nx / vm / err 等新 token），
+% 所以这里再做一个治本的处理：把整个「签名块」包进 \ttfamily 分组。
+% Sphinx 的签名块由 \pysigstartsignatures ... \pysigstopsignatures 围起来，
+% 覆盖 \pysigline / \pysiglinewithargsret / \pysigwithonelineperarg 三种排布，
+% 分组内任何 token 都继承等宽，函数名仍由 \sphinxbfcode 加粗。
+\makeatletter
+\let\spx@orig@pysigstartsignatures\pysigstartsignatures
+\let\spx@orig@pysigstopsignatures\pysigstopsignatures
+\renewcommand{\pysigstartsignatures}{%
+  \begingroup\ttfamily
+  % 签名里禁止断词：否则 drv_uart_config_t 会在中间被掰开（还没有连字符）
+  \hyphenpenalty=10000\exhyphenpenalty=10000\relax
+  \spx@orig@pysigstartsignatures
+}
+\renewcommand{\pysigstopsignatures}{\spx@orig@pysigstopsignatures\endgroup}
+\makeatother
+
+% 兜底：万一某类对象没走上面那对宏（或将来 Sphinx 改了宏名），
+% 这些常用 token 仍然直接落到等宽体。
+\newcommand*{\DUrolekt}[1]{\texttt{#1}}  % 类型关键字：int、uint8_t
+\newcommand*{\DUrolek}[1]{\texttt{#1}}   % 关键字：const、static
+\newcommand*{\DUrlon}[1]{\texttt{#1}}    % 标识符：函数名、变量名
+\newcommand*{\DUrolep}[1]{\texttt{#1}}   % 标点：* & ,
+\newcommand*{\DUrlom}[1]{\texttt{#1}}    % 数字
+\newcommand*{\DUroleo}[1]{\texttt{#1}}   % 运算符
+% 注意：\DUrole{std} / {std-ref} / {xref} 是交叉引用用的，不能动，这里没有覆盖。
+\XeTeXlinebreaklocale "zh"
+% 每两个汉字之间 XeTeX 都会插入这个 skip。原来写 plus 1pt，等于每个字都能拉 1pt，
+% 一行 30 字就能被拉开 30pt（视觉上就是"字 距 变 大"）。压到 0.2pt，只保留收缩余量，
+% 需要拉伸时让 xeCJK 的 CJKglue 承担，字距明显更紧。
+\XeTeXlinebreakskip = 0pt plus 0.2pt minus 0.1pt
+\XeTeXgenerateactualtext=1
+
+% 紧凑列表间距（与原版保持完全一致）
+\usepackage{enumitem}
+
+% 解除 LaTeX 默认 6 层嵌套上限。
+% 注意：Sphinx 的 latex_elements['maxlistdepth'] 在检测到 enumitem 被加载后
+% 会主动放弃自己的 \@toodeep 补丁（见 sphinxlatexlists.sty），
+% 因此必须在 enumitem 侧重新声明深度与各层列表环境，否则第 7 层列表必报
+% "! LaTeX Error: Too deeply nested."
+\setlistdepth{10}
+\renewlist{itemize}{itemize}{10}
+\renewlist{enumerate}{enumerate}{10}
+\renewlist{description}{description}{10}
+
+% \renewlist 会清空各层原本的项目符号，必须显式重建，否则报
+% "Package enumitem Error: Undefined label."
+\setlist[itemize,1]{label=\textbullet}
+\setlist[itemize,2]{label=\normalfont\bfseries\textendash}
+\setlist[itemize,3]{label=\textasteriskcentered}
+\setlist[itemize,4]{label=\textperiodcentered}
+\setlist[itemize,5]{label=\textperiodcentered}
+\setlist[itemize,6]{label=\textperiodcentered}
+\setlist[itemize,7]{label=\textperiodcentered}
+\setlist[itemize,8]{label=\textperiodcentered}
+\setlist[itemize,9]{label=\textperiodcentered}
+\setlist[itemize,10]{label=\textperiodcentered}
+
+\setlist{nosep}
+
+% ==========================================================
+% 3. 超链接与 PDF 书签配置
+% ==========================================================
+\hypersetup{
+  colorlinks = true,
+  allcolors = {linkColor},
+  bookmarksopen = true,
+  bookmarksopenlevel = 2,
+  pdfencoding = auto
+}
+
+% 允许 URL 在任意字符处断行（必须在 hyperref 之后加载，Sphinx 已把 hyperref
+% 放在本 preamble 之前）。不加这一行，一个很长的链接会把一整行顶开，
+% 前面的中文被迫拉伸，就是"点 击 链 接 确 保..."那种断续观感。
+\usepackage{xurl}
+
+% ==========================================================
+% 4. 页眉与页脚（精确对齐原版结构，完全去品牌硬编码）
+% ==========================================================
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+
+\makeatletter
+% 封面专用页脚（仅底部居中显示网站地址，无页眉线与页脚线）
+\fancypagestyle{coverpage}{
+  \fancyhf{}
+  \fancyfoot[C]{\docWebsite}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+% 正文常规页样式（左上章名；左下组织名、中下页码、右下版本号）
+\fancypagestyle{normal}{
+  \fancyhf{}
+  \fancyhead[L]{\nouppercase{\leftmark}}
+  \fancyfoot[L]{\docOrgName}
+  \fancyfoot[C]{\py@HeaderFamily\thepage}
+  \fancyfoot[R]{\docRelease}
+  \renewcommand{\headrulewidth}{0.4pt}
+  \renewcommand{\footrulewidth}{0.4pt}
+}
+
+% 每章起始页样式（隐藏页眉，保持与正文一致的页脚）
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[L]{\docOrgName}
+  \fancyfoot[C]{\py@HeaderFamily\thepage}
+  \fancyfoot[R]{\docRelease}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.4pt}
+}
+\makeatother
+
+% ==========================================================
+% 5. 各级标题字号、颜色与精确段间距（完全对齐原版参数）
+% ==========================================================
+% 章标题着色：与乐鑫一致用 sectsty。它只往既有格式里注入字体命令，
+% 不会像 titlesec 的 \titleformat{\chapter} 那样把 fncychap Sonny 的装饰整个替换掉。
+\usepackage{sectsty}
+\allsectionsfont{\color{headingColor}}
+
+\usepackage{titlesec}
+
+\titleformat{\section}
+  {\color{headingColor}\LARGE\bfseries}{\thesection.}{1em}{}
+\titlespacing*{\section}{0pt}{6pt plus 0pt minus 0pt}{6pt plus 0pt minus 0pt}
+
+\titleformat{\subsection}
+  {\color{headingColor}\Large\bfseries}{\thesubsection.}{1em}{}
+\titlespacing*{\subsection}{0pt}{18pt plus 64pt minus 0pt}{0pt}
+
+\titleformat{\subsubsection}
+  {\color{headingColor}\large\bfseries}{\thesubsubsection.}{1em}{}
+\titlespacing*{\subsubsection}{0pt}{12pt plus 0pt minus 0pt}{0pt}
+
+\titleformat{\paragraph}
+  {\color{headingColor}\large\bfseries}{\theparagraph}{1em}{}
+\titlespacing*{\paragraph}{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+
+\titleformat{\subparagraph}
+  {\normalfont\normalsize\bfseries}{\thesubparagraph}{1em}{}
+\titlespacing*{\subparagraph}{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+
+% 章节名与目录列表的标题语言（仅英文文档生效）
+% 注意：目录/图表索引标题不在这里写死——中英文共用本模板，
+% 这里一旦固定 "Table of contents"，中文版目录也会被覆盖成英文。
+% 具体文案由 conf_common.py 的 set_latex_labels() 按构建语言注入。
+%
+% notindex：Sphinx 的 sphinxlatexindbibtoc.sty 已经会把索引写进目录，
+% tocbibind 默认又写一次 → 目录里出现两条一模一样的「索引」。
+\RequirePackage[notindex]{tocbibind}
+
+% ==========================================================
+% 6. 图表/代码块标题宽度
+%    默认 \LTcapwidth = 4in（约 290pt），标题一超宽就提前折行，
+%    而 \sphinxcaption 又是居中排 → 长标题看起来"断成两截、字距很散"。
+%    放到与版心同宽后，长标题能正常排满一行。
+% ==========================================================
+\AtBeginDocument{\setlength{\LTcapwidth}{\linewidth}}
