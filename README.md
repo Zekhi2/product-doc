@@ -32,8 +32,9 @@ PDF 由 XeLaTeX 编译，必须安装以下组件：
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y --no-install-recommends \
-  texlive-xetex texlive-latex-extra texlive-lang-chinese \
+sudo apt-get install -y \
+  texlive-xetex texlive-latex-base texlive-latex-recommended \
+  texlive-latex-extra texlive-lang-chinese \
   texlive-fonts-recommended texlive-fonts-extra latexmk \
   fonts-freefont-otf
 # FreeSerif：Sphinx 生成的 .tex 里 \setromanfont{FreeSerif} 需要它
