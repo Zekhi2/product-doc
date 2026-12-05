@@ -4,13 +4,20 @@
 \thispagestyle{coverpage}
 \makeatletter
 
-% 顶部左侧：30pt x 2.1cm 边缘色条 + 目标型号/副主题 (36pt) + 文档主标题 (28pt)
+% 顶部左侧：30pt x 2.1cm 边缘色条 + 目标型号/副主题 (30pt) + 文档主标题 (20pt)
+% 字号刻意偏小：原 28pt 下像 "PCB & 3D Printing: From Schematic to Finished Product"
+% 这样的长书名会折成两行。20pt + 18.6cm 可用宽度可容纳 54 个字符，
+% 长书名保持单行，右侧仍留约 2.4cm 白边。
 \noindent{\color{brandAccent}\rule{30pt}{2.1cm}}%
 \hspace{0.2cm}%
-\begin{minipage}[b]{18cm}
-  {\fontsize{36pt}{44pt}\selectfont\bfseries\docTarget\par}
-  \vspace{0.25cm}
-  {\fontsize{28pt}{34pt}\selectfont\bfseries\color{brandGray}\@title\par}
+\begin{minipage}[b]{18.6cm}
+  % doc_target 允许留空（conf.py 里 apply_doc_meta(doc_target='')）：
+  % 此时不输出系列名那一行，标题直接顶到色条上沿。
+  \ifx\docTarget\empty\else
+    {\fontsize{30pt}{36pt}\selectfont\bfseries\docTarget\par}
+    \vspace{0.25cm}
+  \fi
+  {\fontsize{20pt}{24pt}\selectfont\bfseries\color{brandGray}\@title\par}
 \end{minipage}%
 \hspace{\stretch{1}}
 

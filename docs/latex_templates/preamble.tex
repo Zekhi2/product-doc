@@ -146,6 +146,17 @@
 \setlist[itemize,10]{label=\textperiodcentered}
 
 \setlist{nosep}
+% 正文 \parskip 归零后，列表不能再靠段间距与上下文拉开距离。
+% 只给一级列表补上下留白；嵌套层级保持紧凑，避免深层列表越缩越散。
+\setlist[itemize]{topsep=6pt, partopsep=0pt, parsep=0pt, itemsep=0pt}
+\setlist[enumerate]{topsep=6pt, partopsep=0pt, parsep=0pt, itemsep=0pt}
+
+% 提示框与引用块内部不继承正文首行缩进：这些盒子自带内边距，
+% 段首再缩进会与盒内标题错位（英文版 1.5em 尤其像误排）。
+\ifdefined\AtBeginEnvironment
+  \AtBeginEnvironment{sphinxheavybox}{\setlength{\parindent}{0pt}}
+  \AtBeginEnvironment{quote}{\setlength{\parindent}{0pt}}
+\fi
 
 % ==========================================================
 % 3. 超链接与 PDF 书签配置
