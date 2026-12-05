@@ -56,14 +56,29 @@
 % 想回到默认：把下面这块 setmonofont 注释掉即可（Sphinx 自己的
 % \setmonofont{FreeMono}[Scale=0.9] 写在生成的 tex 里，会自动生效）。
 % Scale 取 0.85：JetBrains Mono 的 x-height 比 FreeMono 高，等比缩一点才不显笨重。
-\setmonofont{JetBrainsMono}[
-  Extension      = .otf,
-  UprightFont    = *-Regular,
-  BoldFont       = *-Bold,
-  ItalicFont     = *-Italic,
-  BoldItalicFont = *-BoldItalic,
-  Scale          = 0.85
-]
+%
+% 字体来源有两种，fontspec 不会自动在扩展名之间回退，写死 .otf 会在只装了
+% 系统 TTF（C:\Windows\Fonts\JetBrainsMono-*.ttf）的机器上直接 fatal error，
+% 整个 PDF 编译中断。这里先探 OTF（TeX 包 jetbrainsmono-otf），没有再用 TTF。
+\IfFontExistsTF{JetBrainsMono-Regular.otf}{%
+  \setmonofont{JetBrainsMono}[
+    Extension      = .otf,
+    UprightFont    = *-Regular,
+    BoldFont       = *-Bold,
+    ItalicFont     = *-Italic,
+    BoldItalicFont = *-BoldItalic,
+    Scale          = 0.85
+  ]%
+}{%
+  \setmonofont{JetBrainsMono}[
+    Extension      = .ttf,
+    UprightFont    = *-Regular,
+    BoldFont       = *-Bold,
+    ItalicFont     = *-Italic,
+    BoldItalicFont = *-BoldItalic,
+    Scale          = 0.85
+  ]%
+}
 
 % ---------------------------------------------------------------------------
 % C/C++ 对象签名统一为代码样式
