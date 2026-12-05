@@ -73,13 +73,15 @@ jobs:
 
       - name: Build all languages (strict)
         # CI 无 Inkscape：conf_common.py 自动回退到 CairoSVG 后端
+        # 只编译默认书目 manual（docs/<lang>/manual/）。其他书目（如本地增补的
+        # pcb，见 docs/zh_CN/pcb/）源码随仓库上传，但不参与 Release 构建。
         run: python build.py pdf --all --strict
 
       - name: Upload PDFs as workflow artifacts
         uses: actions/upload-artifact@v4
         with:
           name: manuals-pdf
-          path: docs/_build/*/pdf/*.pdf
+          path: docs/_build/*/*/pdf/*.pdf
           if-no-files-found: error
           retention-days: 30
 
@@ -89,8 +91,8 @@ jobs:
           TAG: ${{ steps.tag.outputs.value }}
         shell: bash
         run: |
-          PDF_ZH="docs/_build/zh_CN/pdf/my_manual_zh.pdf"
-          PDF_EN="docs/_build/en/pdf/my_manual_en.pdf"
+          PDF_ZH="docs/_build/zh_CN/manual/pdf/my_manual_zh.pdf"
+          PDF_EN="docs/_build/en/manual/pdf/my_manual_en.pdf"
           test -f "$PDF_ZH" && test -f "$PDF_EN" || { echo "PDF missing"; exit 1; }
           # Release 附件统一重命名为带版本号的文件名
           cp "$PDF_ZH" "manual-zh_CN-${TAG}.pdf"

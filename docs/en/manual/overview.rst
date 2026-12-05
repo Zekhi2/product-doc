@@ -1,9 +1,11 @@
+:orphan:
+
 Architecture & Verification Overview
 ====================================
 
 This chapter verifies vector SVG embedding, modern booktabs styling, and long-line wrapping under the English build.
 
-.. figure:: ../_static/arch_diagram.svg
+.. figure:: ../../_static/arch_diagram.svg
    :width: 90%
    :align: center
 
