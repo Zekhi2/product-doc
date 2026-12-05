@@ -7,6 +7,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Windows 中文控制台默认 GBK，print 里的 ✓ / ✅ / ✗ 会直接抛 UnicodeEncodeError
+# 把整个构建打断。这里统一改成 UTF-8，无法编码的字符降级为替代符而不是崩溃。
+for stream in (sys.stdout, sys.stderr):
+    stream.reconfigure(encoding='utf-8', errors='replace')
+
 ROOT = Path(__file__).parent.resolve()
 DOCS = ROOT / 'docs'
 ALL_LANGS = ['zh_CN', 'en']
