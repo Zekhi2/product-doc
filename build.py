@@ -34,10 +34,22 @@ DEFAULT_BOOK = 'manual'
 # 每本书生成的 tex/pdf 文件名。新增书时在这里登记；漏登记也能编，
 # 只是文件名要靠构建目录里的 *.tex 自动探测。
 TEX_MAP = {
+    # 模板书
     ('zh_CN', 'manual'): 'my_manual_zh.tex',
     ('zh_CN', 'pcb'): 'pcb_zh.tex',
     ('en', 'manual'): 'my_manual_en.tex',
     ('en', 'pcb'): 'pcb_en.tex',
+    # 库源码手册（docs/zh_CN/<库名>/ 各一本，按库名排序）
+    ('zh_CN', 'cjson'): 'cjson_zh.tex',
+    ('zh_CN', 'cmsisdsp'): 'cmsisdsp_zh.tex',
+    ('zh_CN', 'fatfs'): 'fatfs_zh.tex',
+    ('zh_CN', 'flashdb'): 'flashdb_zh.tex',
+    ('zh_CN', 'lwip'): 'lwip_zh.tex',
+    ('zh_CN', 'lwrb'): 'lwrb_zh.tex',
+    ('zh_CN', 'multibutton'): 'multibutton_zh.tex',
+    ('zh_CN', 'nimble'): 'nimble_zh.tex',
+    ('zh_CN', 'paho'): 'paho_zh.tex',
+    ('zh_CN', 'tinyusb'): 'tinyusb_zh.tex',
 }
 
 
