@@ -246,11 +246,15 @@ def apply_doc_meta(ns, **overrides):
     for key in ('author', 'copyright', 'release'):
         ns[key] = meta[key]
 
+    # 这四个值会被原样塞进 \newcommand 的参数里，也就是当成正文排版。
+    # 值里出现 & % # _ $ 这类字符时（例如 doc_target='Inference & ML'），
+    # 裸写会让 XeLaTeX 报 "Misplaced alignment tab character &" 并直接失败，
+    # 所以统一过一遍 tex_escape，把它变成可排版的文本。
     latex_elements['preamble'] = (
-        f'\\newcommand{{\\docTarget}}{{{meta["doc_target"]}}}\n'
-        f'\\newcommand{{\\docRelease}}{{{meta["release"]}}}\n'
-        f'\\newcommand{{\\docOrgName}}{{{meta["doc_org_name"]}}}\n'
-        f'\\newcommand{{\\docWebsite}}{{{meta["doc_website"]}}}\n'
+        f'\\newcommand{{\\docTarget}}{{{tex_escape(str(meta["doc_target"]))}}}\n'
+        f'\\newcommand{{\\docRelease}}{{{tex_escape(str(meta["release"]))}}}\n'
+        f'\\newcommand{{\\docOrgName}}{{{tex_escape(str(meta["doc_org_name"]))}}}\n'
+        f'\\newcommand{{\\docWebsite}}{{{tex_escape(str(meta["doc_website"]))}}}\n'
     ) + latex_elements['preamble']
     _meta_applied = True
 
