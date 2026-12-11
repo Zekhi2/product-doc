@@ -141,6 +141,10 @@ python3 build.py pdf --all
 # PDF：只编中文的 pcb 书
 python3 build.py pdf -l zh_CN -b pcb
 
+# PDF：只编某本库源码手册（cjson / cmsisdsp / fatfs / flashdb / lwip /
+#      lwrb / multibutton / nimble / paho / tinyusb，取 docs/zh_CN/ 下的目录名）
+python3 build.py pdf -l zh_CN -b fatfs
+
 # PDF：某语言下所有书（这里会同时编 manual 与 pcb）
 python3 build.py pdf -l zh_CN -b all
 
@@ -222,21 +226,51 @@ CI 运行在 Ubuntu 上，无 Inkscape，会自动走 CairoSVG 后端；LaTeX �
     │   ├── custom.css             # 网页自定义样式 + @font-face
     │   └── fonts/                 # 本地自托管字体（Inter / Noto Sans SC）
     ├── _static/                   # 图片等静态资源（各书共用）
-    ├── zh_CN/
-    │   ├── manual/                # 第 1 本书：模板验收示例（CI/Release 只编它）
+    ├── zh_CN/                # 每本书 = 一个独立的 Sphinx 工程
+    │   ├── manual/           # 模板验收示例（CI/Release 只编它）
     │   │   ├── conf.py
     │   │   └── index.rst …
-    │   └── pcb/                   # 第 2 本书：本地增补（同样各自产 PDF/HTML）
+    │   ├── pcb/              # PCB & 3D 打印手册（含 images/）
+    │   │   ├── conf.py
+    │   │   ├── index.rst …
+    │   │   └── images/            # 书内图片，相对路径引用
+    │   ├── cjson/            # cJSON 源码手册
+    │   │   ├── conf.py
+    │   │   └── index.rst …
+    │   ├── cmsisdsp/         # CMSIS-DSP 源码手册
+    │   │   ├── conf.py
+    │   │   └── index.rst …
+    │   ├── fatfs/            # FatFs 源码手册
+    │   │   ├── conf.py
+    │   │   └── index.rst …
+    │   ├── flashdb/          # FlashDB 源码手册
+    │   │   ├── conf.py
+    │   │   └── index.rst …
+    │   ├── lwip/             # lwIP 协议栈源码手册
+    │   │   ├── conf.py
+    │   │   └── index.rst …
+    │   ├── lwrb/             # LwRB 环形缓冲区源码手册
+    │   │   ├── conf.py
+    │   │   └── index.rst …
+    │   ├── multibutton/      # MultiButton 源码手册
+    │   │   ├── conf.py
+    │   │   └── index.rst …
+    │   ├── nimble/           # Bespoke Nimble 决策模型源码手册
+    │   │   ├── conf.py
+    │   │   └── index.rst …
+    │   ├── paho/             # Paho MQTT 嵌入式 C 客户端源码手册
+    │   │   ├── conf.py
+    │   │   └── index.rst …
+    │   └── tinyusb/          # TinyUSB 协议栈源码手册
     │       ├── conf.py
-    │       ├── index.rst …
-    │       └── images/            # 书内图片，相对路径引用
+    │       └── index.rst …
     └── en/
         └── manual/
             ├── conf.py
             └── index.rst …
 ```
 
-每本书的 `conf.py` 位于自己的目录里，`sys.path` 指向上两级导入 `conf_common.py`，并各自声明 `latex_documents` 的输出文件名，因此两本书产出的 `.tex`/`.pdf` 不会互相覆盖。
+每本书的 `conf.py` 位于自己的目录里，`sys.path` 指向上两级导入 `conf_common.py`，并各自声明 `latex_documents` 的输出文件名，因此各本书产出的 `.tex`/`.pdf` 不会互相覆盖。
 
 ---
 
